@@ -76,3 +76,7 @@ O Perto responde às mensagens de texto quando o telefone está permitido em `Pi
 - Lista de compras e IDs de mensagens ficam em memória e somem ao reiniciar.
 - Não há IA, preços em tempo real, envio proativo ou processamento de conversas privadas.
 - A configuração comercial/produção exige controles de segurança, persistência, filas, consentimento e regras de mensagens da Meta.
+
+## Hospedagem online 24/7
+
+Leia [DEPLOY-RAILWAY.md](DEPLOY-RAILWAY.md) para publicar este piloto com HTTPS público no Railway e configurar o webhook da Meta. O piloto permanece limitado aos números autorizados e não oferece armazenamento persistente.
