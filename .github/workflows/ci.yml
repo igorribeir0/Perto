@@ -12,6 +12,7 @@ jobs:
           dotnet-version: '10.0.x'
       - run: dotnet build backend/Perto.Api/Perto.Api.csproj -c Release
       - run: dotnet build backend/Perto.WhatsAppPilot/Perto.WhatsAppPilot.csproj -c Release
+      - run: docker build -t perto-whatsapp-pilot ./backend/Perto.WhatsAppPilot
       - run: dotnet test backend/Perto.Tests/Perto.Tests.csproj -c Release
   frontend:
     runs-on: ubuntu-latest
