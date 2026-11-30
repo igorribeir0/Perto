@@ -2,7 +2,24 @@
 
 MVP de um produto para organizar **planos compartilhados, listas e despesas**. Backend ASP.NET Core (.NET 10), PostgreSQL, React/TypeScript e Docker.
 
-> **Estado:** versão inicial para desenvolvimento e validação. Não é um produto pronto para produção. O webhook oficial do WhatsApp está preparado para validar a assinatura, mas **não envia mensagens ainda**. Comparação de preços, rotas e pagamentos também não foram implementados.
+> **Status em 30/11/2026: desenvolvimento pausado.** O Perto é um MVP/protótipo, **não está liberado para uso público ou produção comercial**. A implementação foi preservada neste repositório para possível retomada. A integração de WhatsApp está tecnicamente funcional no servidor, mas a Meta bloqueia a **entrega das respostas** ao destinatário brasileiro (erro de entrega `130497`). Não há previsão confirmada de liberação.
+
+## Estado do projeto
+
+| Componente | Situação |
+|---|---|
+| API principal ASP.NET Core, frontend React e funcionalidades de planos/despesas | Código de MVP disponível no repositório; não confundir com uma implantação pública validada |
+| Piloto do WhatsApp em .NET 10 | Implantado no Railway e testado em 30/11/2026 |
+| Webhook da Meta | Verificação e recebimento de mensagens reais confirmados |
+| Resposta do piloto para a WhatsApp Cloud API | Requisições de envio aceitas com HTTP 200 após correção do token |
+| Entrega das respostas ao WhatsApp | **Falha na Meta com `failed / 130497`**, apesar do HTTP 200 no envio |
+| Disponibilidade pública do bot | **Não disponível**; o piloto limita os remetentes autorizados e mantém as listas apenas em memória |
+
+**Diagnóstico:** a Meta aceita as respostas, mas retorna posteriormente uma falha de entrega por restrição de mensagens ao país do destinatário. A ausência de localização principal no portfólio empresarial foi observada, porém **não há comprovação de que seja a causa do bloqueio**. A pendência financeira indicada no painel foi paga e o painel de suporte não mostrava problemas, mas a falha `130497` persistiu no último teste. O número usado no piloto é o número americano de **teste** da Meta; um número brasileiro próprio não chegou a ser registrado.
+
+O webhook da **API principal** (`/api/whatsapp/webhook`) é separado do webhook do **piloto** (`/webhook`). A API principal contém a estrutura de recebimento/verificação; o fluxo de resposta com comandos `menu`, `dividir` e `lista` está implementado no piloto.
+
+**O desenvolvimento foi interrompido por decisão de escopo neste momento; não há alterações pendentes de código nesta atualização de documentação.**
 
 ## Funcionalidades entregues
 
@@ -74,4 +91,13 @@ Licença ainda não definida; mantenha o repositório privado até decidir os te
 
 ## Piloto do WhatsApp (sem banco)
 
-Para receber e responder mensagens no número de teste da Meta, leia [o guia do piloto](backend/Perto.WhatsAppPilot/README.md). Esse projeto .NET 10 funciona separadamente da API principal e não depende de Docker ou PostgreSQL.
+Consulte [o guia do piloto](backend/Perto.WhatsAppPilot/README.md) para entender a integração oficial com o WhatsApp. Esse projeto .NET 10 funciona separadamente da API principal e não depende de PostgreSQL nem de Docker local. **O piloto recebe mensagens, mas as respostas não foram entregues ao usuário final nos últimos testes em 30/11/2026, devido à restrição `130497` da Meta.** Não considere as instruções de teste como prova de disponibilidade atual.
+
+### Se o desenvolvimento for retomado
+
+1. Confirmar com a Meta a elegibilidade da conta e a remoção da restrição de entrega por país; não assumir que alterar o endereço ou pagar uma pendência resolva `130497`.
+2. Se autorizado e necessário, cadastrar um número comercial brasileiro próprio, atualizar `Meta__PhoneNumberId` e `Meta__AccessToken` no Railway e conferir a inscrição da nova WABA no evento `messages`.
+3. Enviar um comando real e verificar **status de entrega `delivered`** no webhook, além da resposta recebida no celular; HTTP 200 na requisição à Meta, isoladamente, **não comprova entrega**.
+4. Antes de abrir ao público, substituir tokens temporários ou expostos, implementar persistência de dados, controles de acesso e abuso, consentimento, monitoramento e requisitos da plataforma.
+
+**Segurança:** revogar qualquer token compartilhado anteriormente em conversas ou capturas de tela; nunca versionar credenciais no GitHub.
