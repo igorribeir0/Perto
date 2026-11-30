@@ -107,7 +107,25 @@ app.MapPost("/webhook", async (HttpRequest request, IHttpClientFactory factory) 
                         if (!response.IsSuccessStatusCode)
                         {
                             processedIds.TryRemove(id, out _);
-                            app.Logger.LogWarning("Falha no envio à Meta: HTTP {Status}", (int)response.StatusCode);
+                            // Registrar apenas códigos técnicos de erro — nunca payload, texto, telefones ou tokens.
+                            int? metaCode = null;
+                            int? metaSubcode = null;
+                            try
+                            {
+                                using var errorStream = await response.Content.ReadAsStreamAsync();
+                                using var errorDocument = await JsonDocument.ParseAsync(errorStream);
+                                if (errorDocument.RootElement.TryGetProperty("error", out var metaError))
+                                {
+                                    if (metaError.TryGetProperty("code", out var codeField) &&
+                                        codeField.TryGetInt32(out var codeValue)) metaCode = codeValue;
+                                    if (metaError.TryGetProperty("error_subcode", out var subcodeField) &&
+                                        subcodeField.TryGetInt32(out var subcodeValue)) metaSubcode = subcodeValue;
+                                }
+                            }
+                            catch (JsonException) { } // A Meta pode retornar uma resposta não JSON.
+                            app.Logger.LogWarning(
+                                "Falha no envio à Meta: HTTP {Status}; MetaCode={MetaCode}; MetaSubcode={MetaSubcode}",
+                                (int)response.StatusCode, metaCode, metaSubcode);
                             return Results.StatusCode(503);
                         }
                     }
