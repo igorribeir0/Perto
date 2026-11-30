@@ -71,6 +71,32 @@ app.MapPost("/webhook", async (HttpRequest request, IHttpClientFactory factory) 
             foreach (var change in changes.EnumerateArray())
             {
                 if (!change.TryGetProperty("value", out var value)) continue;
+                // Status das mensagens enviadas: não registrar número, texto ou ID do usuário.
+                if (TryArray(value, "statuses", out var statuses))
+                {
+                    foreach (var delivery in statuses.EnumerateArray())
+                    {
+                        if (delivery.ValueKind != JsonValueKind.Object) continue;
+                        var deliveryState = delivery.TryGetProperty("status", out var stateField)
+                            ? stateField.GetString() : "unknown";
+                        if (delivery.TryGetProperty("errors", out var errors) &&
+                            errors.ValueKind == JsonValueKind.Array)
+                        {
+                            foreach (var error in errors.EnumerateArray())
+                            {
+                                int? deliveryCode = error.ValueKind == JsonValueKind.Object &&
+                                    error.TryGetProperty("code", out var errorCode) &&
+                                    errorCode.TryGetInt32(out var codeNumber) ? codeNumber : null;
+                                app.Logger.LogWarning("Meta delivery status={State}; errorCode={ErrorCode}",
+                                    deliveryState, deliveryCode);
+                            }
+                        }
+                        else
+                        {
+                            app.Logger.LogInformation("Meta delivery status={State}", deliveryState);
+                        }
+                    }
+                }
                 if (!value.TryGetProperty("metadata", out var metadata) ||
                     !metadata.TryGetProperty("phone_number_id", out var numberId) ||
                     numberId.GetString() != phoneNumberId) continue;
