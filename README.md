@@ -71,3 +71,7 @@ Não envie segredos para o repositório. Dados e convites são privados a usuár
 ## Licença
 
 Licença ainda não definida; mantenha o repositório privado até decidir os termos de distribuição.
+
+## Piloto do WhatsApp (sem banco)
+
+Para receber e responder mensagens no número de teste da Meta, leia [o guia do piloto](backend/Perto.WhatsAppPilot/README.md). Esse projeto .NET 10 funciona separadamente da API principal e não depende de Docker ou PostgreSQL.

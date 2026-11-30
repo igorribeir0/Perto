@@ -1,0 +1,11 @@
+**/bin/
+**/obj/
+**/.vs/
+**/.vscode/
+**/node_modules/
+**/.git/
+**/.env
+**/.env.*
+**/secrets.json
+**/*.user
+**/appsettings.Production.json
