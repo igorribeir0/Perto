@@ -1,5 +1,7 @@
 # Perto — Seu dia, mais simples
 
+**English overview:** Full-stack MVP for shared plans, lists and expenses, with a WhatsApp integration pilot. Development is paused; the product is not publicly available.
+
 MVP de um produto para organizar **planos compartilhados, listas e despesas**. Backend ASP.NET Core (.NET 10), PostgreSQL, React/TypeScript e Docker.
 
 > **Status em 30/11/2026: desenvolvimento pausado.** O Perto é um MVP/protótipo, **não está liberado para uso público ou produção comercial**. A implementação foi preservada neste repositório para possível retomada. A integração de WhatsApp está tecnicamente funcional no servidor, mas a Meta bloqueia a **entrega das respostas** ao destinatário brasileiro (erro de entrega `130497`). Não há previsão confirmada de liberação.
